@@ -1,0 +1,747 @@
+/* Corpus scope is deliberately a compact navigation/control system rather
+   than a form: first choose the information view, then its active database. */
+#view-corpus .work-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 68px;
+  height: auto;
+  gap: 18px;
+  padding: 13px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2ebe8;
+}
+
+/* Source-first fact review keeps large extractions readable. */
+#view-corpus .extract-layout{grid-template-columns:minmax(0,1fr) 245px;padding:0 24px 24px;gap:18px}
+#view-corpus .extract-facts{display:grid;gap:12px;min-width:0}
+#view-corpus .fact-document{border:1px solid #d9e5e1;border-radius:9px;background:#fff;overflow:hidden;box-shadow:0 1px 0 #173c3510}
+#view-corpus .fact-document>summary{display:grid;grid-template-columns:1fr;gap:9px;align-items:center;list-style:none;cursor:pointer;padding:16px 18px;background:#fff}
+#view-corpus .fact-document>summary::-webkit-details-marker,#view-corpus .fact-kind>summary::-webkit-details-marker{display:none}
+#view-corpus .fact-document>summary:hover{background:#f7fbf9}
+#view-corpus .fact-document[open]>summary{background:#f2f9f6;border-bottom:1px solid #dce9e5}
+#view-corpus .fact-document-title{min-width:0;display:flex;align-items:baseline;gap:11px}
+#view-corpus .fact-document-title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#264e49;font-size:16px;line-height:1.4}
+#view-corpus .fact-document-title span{flex:none;color:#69817c;font-size:13px}
+#view-corpus .fact-document-metrics{display:flex;align-items:center;justify-content:flex-start;gap:10px;color:#6d807d;font-size:13px;white-space:nowrap;flex-wrap:wrap}
+#view-corpus .fact-state{display:inline-block;border-radius:99px;padding:4px 8px;font-size:12px;font-style:normal;font-weight:650;line-height:1.15}
+#view-corpus .fact-state.published{background:#e6f5ed;color:#28755f}
+#view-corpus .fact-state.ready{background:#eaf1fb;color:#426b98}
+#view-corpus .fact-state.review{background:#fdf1df;color:#99692e}
+#view-corpus .fact-document-body{padding:0 18px 16px;background:#fcfefd}
+#view-corpus .fact-kind{border-bottom:1px solid #e5eeeb}
+#view-corpus .fact-kind:last-child{border-bottom:0}
+#view-corpus .fact-kind>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:13px 0;color:#37645d;font-size:14px;font-weight:700}
+#view-corpus .fact-kind>summary b{display:grid;place-items:center;min-width:26px;height:23px;padding:0 7px;border-radius:99px;background:#edf5f2;color:#548077;font-size:12px}
+#view-corpus .fact-records{display:grid;gap:8px;padding:0 0 14px}
+#view-corpus .fact-record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 13px;border:1px solid #e0ebe7;border-left:4px solid #d98057;border-radius:6px;background:#fff}
+#view-corpus .fact-record.attribute{border-left-color:#8d70b8}
+#view-corpus .fact-statement{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(120px,.85fr) minmax(145px,1fr);gap:10px;align-items:center;min-width:0}
+#view-corpus .fact-statement b,#view-corpus .fact-statement strong{overflow-wrap:anywhere;color:#315f58;font-size:14px;font-weight:700}
+#view-corpus .fact-statement strong{color:#35515c}
+#view-corpus .fact-predicate{overflow-wrap:anywhere;color:#9a6735;font-size:13px;line-height:1.45}
+#view-corpus .fact-record .fact-state{font-size:11px}
+#view-corpus .extract-layout .inspector{align-self:start;border-radius:8px}
+#view-corpus .extract-layout .inspector-title{padding:15px 16px;font-size:14px}
+#view-corpus .extract-layout .inspector-body{padding:12px 16px}
+#view-corpus .extract-layout .stat-line{padding:10px 0;font-size:14px}
+@media(max-width:900px){#view-corpus .extract-layout{grid-template-columns:1fr}.fact-document>summary{grid-template-columns:1fr}.fact-document-metrics{justify-content:flex-start;flex-wrap:wrap}.extract-layout .inspector{display:none}}
+@media(max-width:640px){#view-corpus .extract-layout{padding:0 14px 14px}.fact-document>summary{padding:14px}.fact-document-body{padding:0 14px 14px}.fact-document-title{display:block}.fact-document-title span{display:block;margin-top:4px}.fact-statement{grid-template-columns:1fr!important;gap:4px}.fact-record{grid-template-columns:1fr}.fact-record .fact-state{justify-self:start}}
+
+#view-corpus .work-tabs {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  gap: 2px;
+  overflow: visible;
+}
+
+#view-corpus .work-tabs button {
+  position: relative;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #668078;
+  font: 650 12px/1 "Inter", "Microsoft YaHei", sans-serif;
+  letter-spacing: .005em;
+  white-space: nowrap;
+  transition: color .16s ease, background .16s ease;
+}
+
+#view-corpus .work-tabs button:hover { background: #f3f8f6; color: #295f52; }
+
+#view-corpus .work-tabs button.selected {
+  color: #164f43;
+  background: #eef8f4;
+  font-weight: 750;
+}
+
+#view-corpus .work-tabs button.selected::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  bottom: 5px;
+  left: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: #24836d;
+}
+
+.corpus-toolbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+}
+
+.corpus-database-selector {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 302px;
+  height: 40px;
+  margin: 0;
+  overflow: visible;
+  border: 1px solid #c9dbd5;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #335f54;
+  box-shadow: 0 1px 1px rgba(23, 68, 56, .025);
+}
+
+.corpus-scope-label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  padding: 0 10px 0 11px;
+  color: #55736a;
+  font: 750 10px/1 "Inter", "Microsoft YaHei", sans-serif;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.corpus-scope-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #43a485;
+  box-shadow: 0 0 0 3px #e4f5ee;
+}
+
+.corpus-database-selector select {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 29px 0 10px;
+  border: 0;
+  border-left: 1px solid #e1ebe7;
+  border-radius: 0 8px 8px 0;
+  outline: 0;
+  background: transparent;
+  color: #174f43;
+  font: 650 12px/1 "Inter", "Microsoft YaHei", sans-serif;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.corpus-database-selector:focus-within {
+  border-color: #72ae9c;
+  box-shadow: 0 0 0 3px rgba(106, 177, 152, .16);
+}
+
+.corpus-database-selector:hover { border-color: #9cbfb4; }
+
+.corpus-database-selector small { display: none; }
+
+.corpus-database-selector small.error {
+  display: block;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 12;
+  width: min(360px, 100vw - 40px);
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid #edcdc6;
+  border-radius: 7px;
+  background: #fffaf8;
+  color: #9d483b;
+  font: 500 11px/1.35 "Inter", "Microsoft YaHei", sans-serif;
+  white-space: normal;
+  box-shadow: 0 8px 20px rgba(114, 70, 55, .1);
+}
+
+.corpus-toolbar-actions { display: flex; align-items: center; gap: 7px; }
+
+.corpus-database-refresh {
+  display: inline-grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  place-items: center;
+  border: 1px solid #d2e1dc !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  color: #5b7a70 !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+}
+
+.corpus-database-refresh:hover {
+  border-color: #9fc6b8 !important;
+  background: #f1f8f5 !important;
+  color: #176b59 !important;
+}
+
+.corpus-ingest-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px !important;
+  height: 38px !important;
+  margin: 0;
+  padding: 0 13px !important;
+  border: 1px solid #176a59 !important;
+  border-radius: 9px !important;
+  background: #176a59 !important;
+  color: #ffffff !important;
+  font: 720 12px/1 "Inter", "Microsoft YaHei", sans-serif !important;
+  letter-spacing: .005em;
+  box-shadow: 0 2px 3px rgba(21, 89, 74, .14);
+  white-space: nowrap;
+}
+
+.corpus-ingest-button span { font-size: 16px; font-weight: 400; line-height: 1; }
+.corpus-ingest-button:hover { border-color: #0d5547 !important; background: #0d5547 !important; }
+.corpus-ingest-button:disabled { border-color: #d7e1dd !important; background: #eef2f0 !important; color: #8a9e96 !important; box-shadow: none; }
+
+.corpus-database-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 7px 22px;
+  border: 0;
+  border-bottom: 1px solid #e2ebe8;
+  background: #f8fbfa;
+  color: #5b7770;
+}
+
+.corpus-database-context:empty { display: none; }
+.corpus-database-context span { color: #36816d; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.corpus-database-context b { color: #275549; }
+.corpus-database-context small { color: #6e857e; font-size: 11px; }
+.corpus-database-context code { color: #6e857e; font: 10px ui-monospace, Consolas, monospace; }
+
+@media (max-width: 1180px) {
+  #view-corpus .work-head {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 12px 18px;
+  }
+  #view-corpus .work-tabs { min-height: 36px; }
+  .corpus-toolbar-controls { justify-content: space-between; }
+  .corpus-database-context { padding-right: 18px; padding-left: 18px; }
+}
+
+@media (max-width: 720px) {
+  #view-corpus .work-head { padding: 11px 14px; }
+  #view-corpus .work-tabs { flex-wrap: wrap; gap: 1px 3px; }
+  #view-corpus .work-tabs button { min-height: 33px; padding: 0 8px; font-size: 11px; }
+  #view-corpus .work-tabs button.selected::after { right: 8px; bottom: 3px; left: 8px; }
+  .corpus-toolbar-controls { align-items: stretch; gap: 7px; }
+  .corpus-database-selector { min-width: 0; flex: 1 1 auto; }
+  .corpus-scope-label { padding-right: 8px; padding-left: 9px; font-size: 9px; }
+  .corpus-database-selector select { padding-left: 8px; font-size: 11px; }
+  .corpus-ingest-button { padding: 0 10px !important; }
+  .corpus-database-context { padding: 7px 14px; }
+}
+
+@media (max-width: 510px) {
+  .corpus-toolbar-controls { display: grid; grid-template-columns: minmax(0, 1fr) 38px; }
+  .corpus-toolbar-actions { display: contents; }
+  .corpus-ingest-button { grid-column: 1 / -1; width: 100%; }
+  .corpus-scope-label { display: none; }
+  .corpus-database-selector select { border-left: 0; border-radius: 8px; padding-left: 10px; }
+}
+
+/* Database management deliberately remains a small administrative surface.
+   It creates and lists isolated databases; it does not duplicate corpus or
+   question workflows from the other tabs. */
+#corpus-labs.ontology-labs {
+  max-width: 1180px;
+  padding: 30px 24px 42px;
+}
+
+#corpus-labs .database-management-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+#corpus-labs .database-management-head .eyebrow {
+  color: #39836e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+#corpus-labs .database-management-head h2 {
+  margin: 5px 0 0;
+  color: #173e35;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+#corpus-labs .lab-state:empty { display: none; }
+#corpus-labs .lab-state.error { max-width: 340px; border: 1px solid #efc9c4; background: #fff7f5; color: #a34236; }
+
+#corpus-labs .lab-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, .72fr) minmax(390px, 1.28fr);
+  gap: 18px;
+  margin: 0;
+}
+
+#corpus-labs .lab-create-card,
+#corpus-labs .lab-list-panel {
+  border: 1px solid #d9e5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+#corpus-labs .lab-create-card { padding: 20px; gap: 14px; }
+#corpus-labs .lab-create-card h3,
+#corpus-labs .lab-list-head h3 { color: #224a3f; font-size: 15px; }
+#corpus-labs .lab-create-card label { gap: 6px; color: #45685e; font-size: 12px; }
+#corpus-labs .lab-create-card input { height: 38px; padding: 0 10px; border-radius: 8px; background: #ffffff; }
+#corpus-labs .lab-create-card .primary-button { min-height: 38px; margin-top: 2px; }
+
+#corpus-labs .lab-list-panel { padding: 20px; }
+#corpus-labs .lab-list-head { padding-bottom: 12px; border-bottom: 1px solid #edf2f0; }
+#corpus-labs .lab-list-head .tool-button { min-width: 34px; padding: 0; font-size: 17px; }
+#corpus-labs .lab-list { max-height: 332px; margin-top: 10px; gap: 7px; }
+
+#corpus-labs .lab-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 10px 12px;
+  border: 1px solid #e0eae6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #21493f;
+  cursor: default;
+}
+
+#corpus-labs .lab-card.current { border-color: #b8dccc; background: #f4fbf7; }
+#corpus-labs .lab-card > div { min-width: 0; }
+#corpus-labs .lab-card b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+#corpus-labs .lab-card code { display: block; margin-top: 3px; color: #748a82; font: 10px/1.2 ui-monospace, Consolas, monospace; }
+#corpus-labs .lab-card em { flex: 0 0 auto; margin-left: 12px; color: #4f786c; font-size: 10px; font-style: normal; }
+
+/* The database selector already establishes scope; no secondary status strip
+   or global footer is needed in the corpus workspace. */
+.footer { display: none !important; }
+body:has(#view-corpus.active) .topbar-database-selector { display: none !important; }
+
+.database-ontology {
+  padding: 22px 24px;
+  min-height: 430px;
+  background: #ffffff;
+  border: 1px solid #d9e5e1;
+}
+
+/* The legacy corpus screen reserves a second column for an old mapping panel.
+   The ontology workbench owns the full surface instead of leaving that column
+   blank beside the actual construction workflow. */
+#corpus-ontology.ontology-layout { display:block; padding:0; }
+
+.database-ontology > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5eeeb;
+}
+
+.database-ontology h2 { margin: 0; color: #1f4a3f; font-size: 20px; }
+.database-ontology > header .primary-button { min-height: 36px; }
+.database-ontology > .empty-state { padding: 54px 14px; }
+
+.database-candidates { display: grid; gap: 9px; margin: 12px 0; }
+.database-candidate { display: grid; gap: 9px; padding: 12px; border: 1px solid #dde8e4; border-radius: 8px; background: #ffffff; }
+.database-candidate.ready { border-left: 3px solid #4b9c80; }
+.database-candidate.review { border-left: 3px solid #d0a044; }
+.database-candidate.published { grid-template-columns: 1fr; border-left: 3px solid #4b9c80; }
+.database-candidate.published > div { display: block; }
+.database-candidate-summary { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; min-width:0; }
+.database-candidate-summary > div { min-width:0; }
+.database-candidate input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; accent-color: #1d8069; }
+.database-candidate b { display: block; overflow: hidden; color: #294f45; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.database-candidate code { display: block; margin-top: 4px; color: #7b9189; font: 10px/1.2 ui-monospace, Consolas, monospace; }
+.database-candidate-editor > div { display: flex; flex-wrap: wrap; gap: 7px; padding-top:8px; }
+.database-candidate input:not([type]),.database-candidate input[type="text"] { flex: 1 1 112px; min-width: 0; width: auto; height: 34px; padding: 0 9px; border: 1px solid #cfdfd9; border-radius: 6px; color: #284d43; font: 12px/1 Inter, "Microsoft YaHei", sans-serif; }
+.database-candidate button { height: 34px; padding: 0 9px; border: 1px solid #bcd6cc; border-radius: 6px; background: #ffffff; color: #397361; font: 700 11px/1 Inter, "Microsoft YaHei", sans-serif; }
+.database-candidate-editor summary { color:#457365; cursor:pointer; font-size:11px; font-weight:700; list-style:none; }
+.database-candidate-editor summary::-webkit-details-marker { display:none; }
+.database-candidate-editor summary::after { content:'+'; margin-left:6px; color:#75938a; }
+.database-candidate-editor[open] summary::after { content:'–'; }
+.database-candidate-choice { display:flex; align-items:center; gap:5px; color:#39715f; font-size:11px; font-weight:700; white-space:nowrap; }
+.database-review-badge { flex:0 0 auto; padding:4px 7px; border-radius:999px; background:#fff4e2; color:#956b1f; font-size:10px; font-weight:700; }
+.database-ontology > .primary-button { min-height: 36px; }
+.database-schema { margin-top: 16px; padding: 14px; border: 1px solid #dce9e4; border-radius: 8px; background: #fbfdfc; }
+.database-schema h3 { margin: 0 0 8px; color: #365e52; font-size: 13px; }
+.database-schema .database-candidates { margin: 0; }
+.database-proposed .primary-button { min-height: 36px; margin-top: 12px; }
+.database-proposed-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.database-proposed-head h3 { margin-bottom:0; }
+.database-proposed-head > span { color:#537a6d; font-size:11px; }
+.database-proposal-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:13px; }
+.database-proposal-groups > section { min-width:0; }
+.database-proposal-groups h3 { display:flex; align-items:center; justify-content:space-between; padding-bottom:7px; border-bottom:1px solid #e4ede9; }
+.database-proposal-groups h3 span { color:#879d95; font:10px ui-monospace,Consolas,monospace; }
+.database-schema-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.database-schema-groups > section { min-width: 0; }
+.database-schema-groups h4 { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 8px; color: #638078; font-size: 11px; }
+.database-schema-groups h4 span { color: #8ba29b; font: 10px ui-monospace, Consolas, monospace; }
+.database-schema-groups.is-empty { display:none; }
+.ontology-filter-empty { padding:14px 0 2px; color:#7c948d; font-size:12px; }
+.ontology-view-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.ontology-view-tag { padding: 2px 6px; border-radius: 999px; background: #e8f2ef; color: #46766b; font: 700 9px/1 Inter, "Microsoft YaHei", sans-serif; font-style: normal; text-transform: capitalize; }
+.ontology-view-tag.spatial { background: #e8f2f8; color: #3d6e8e; }
+.ontology-view-tag.time { background: #f2e9f7; color: #73558a; }
+.ontology-view-tag.relation { background:#edf4ee; color:#467260; }
+.ontology-view-tag.metric { background: #fff0df; color: #98662f; }
+
+.ontology-lifecycle { margin-top:16px; padding:14px; border:1px solid #cee1da; border-radius:9px; background:linear-gradient(120deg,#f4fbf8,#fff); }
+.ontology-lifecycle-head { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.ontology-lifecycle-head h3 { margin:0; color:#315b50; font-size:13px; }
+.ontology-lifecycle-head .primary-button { min-height:34px; }
+.ontology-lifecycle-steps { display:flex; align-items:center; gap:8px; margin-top:13px; }
+.ontology-lifecycle-steps > div { flex:1 1 0; min-width:0; padding:10px; border:1px solid #dce8e3; border-radius:7px; background:#fff; }
+.ontology-lifecycle-steps span { display:block; color:#6d877e; font-size:10px; }
+.ontology-lifecycle-steps b { display:block; margin-top:3px; color:#215b4d; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ontology-lifecycle-steps > i { flex:0 0 auto; margin:0; color:#8ca79d; font-size:15px; font-style:normal; text-align:center; }
+.ontology-review-count { margin-top:8px; color:#926824; font-size:11px; }
+.ontology-view-coverage { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.ontology-view-coverage button { border:1px solid #d4e2dc; border-radius:999px; background:#fff; color:#5a756d; padding:5px 9px; font-size:11px; }
+.ontology-view-coverage button.selected { border-color:#63a78f; background:#e8f5ef; color:#1f6a58; }
+.ontology-view-coverage button b { margin-left:4px; font-size:11px; }
+
+@media (max-width: 760px) {
+  #corpus-labs.ontology-labs { padding: 22px 14px 32px; }
+  #corpus-labs .lab-grid { grid-template-columns: 1fr; }
+  .database-ontology { padding: 16px; }
+  .database-ontology > header { align-items: stretch; flex-direction: column; }
+  .database-schema-groups { grid-template-columns: 1fr; }
+  .database-proposal-groups { grid-template-columns:1fr; }
+  .ontology-lifecycle-head { align-items:stretch; flex-direction:column; }
+  .ontology-lifecycle-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .ontology-lifecycle-steps > i { display:none; }
+}
+
+/* The fact page is a document collection, not a dashboard. */
+#view-corpus .extract-layout{grid-template-columns:minmax(0,1fr);max-width:none}
+#view-corpus .extract-layout .inspector{display:none}
+#view-corpus .extract-facts{gap:14px}
+#view-corpus .fact-document{border-color:#d5e3df;border-radius:10px;box-shadow:0 2px 8px #183c3510}
+#view-corpus .fact-document>summary{position:relative;padding:18px 22px 17px 47px;gap:10px}
+#view-corpus .fact-document>summary::before{content:'›';position:absolute;left:20px;top:50%;transform:translateY(-50%);color:#5b9889;font-size:25px;font-weight:400;transition:transform .16s ease}
+#view-corpus .fact-document[open]>summary::before{transform:translateY(-50%) rotate(90deg)}
+#view-corpus .fact-document-title b{font-size:17px;letter-spacing:-.01em}
+#view-corpus .fact-document-title span{font-size:14px}
+#view-corpus .fact-document-metrics{gap:12px;font-size:14px}
+#view-corpus .fact-document-body{padding:0 22px 20px 47px}
+#view-corpus .fact-kind>summary{padding:15px 0;font-size:15px}
+#view-corpus .fact-record{padding:14px 15px}
+#view-corpus .fact-statement b,#view-corpus .fact-statement strong{font-size:15px}
+#view-corpus .fact-predicate{font-size:14px}
+@media(max-width:640px){#view-corpus .fact-document>summary{padding:16px 16px 15px 40px}#view-corpus .fact-document>summary::before{left:15px}#view-corpus .fact-document-body{padding:0 16px 16px 40px}}
+
+/* Collapse ontology vocabulary into readable categories.  A category opens
+   into a spacious list, instead of rendering an unscannable two-column dump. */
+#view-corpus .ontology-browser{padding:16px;background:#fff}
+#view-corpus .database-schema-groups{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+#view-corpus .ontology-category{border:1px solid #dce9e4;border-radius:9px;background:#fff;overflow:hidden}
+#view-corpus .ontology-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;color:#214d43;cursor:pointer;font:700 15px/1.2 Inter,"Microsoft YaHei",sans-serif;list-style:none}
+#view-corpus .ontology-category>summary::-webkit-details-marker{display:none}
+#view-corpus .ontology-category>summary::before{content:'›';color:#4c8d7c;font-size:21px;font-weight:400;transition:transform .16s ease}
+#view-corpus .ontology-category[open]>summary{border-bottom:1px solid #e6efeb;background:#f8fcfa}
+#view-corpus .ontology-category[open]>summary::before{transform:rotate(90deg)}
+#view-corpus .ontology-category>summary span{margin-right:auto}
+#view-corpus .ontology-category>summary b{color:#5d8277;font:700 13px/1 Inter,"Microsoft YaHei",sans-serif}
+#view-corpus .ontology-entry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:13px}
+#view-corpus .ontology-entry{min-width:0;padding:13px 14px;border:1px solid #e0ebe7;border-left:3px solid #53a78d;border-radius:7px;background:#fff}
+#view-corpus .ontology-entry b{display:block;color:#204a42;font:700 14px/1.35 Inter,"Microsoft YaHei",sans-serif}
+#view-corpus .ontology-entry-structure{display:block;overflow:hidden;margin-top:5px;color:#6e8780;font:12px/1.35 Inter,"Microsoft YaHei",sans-serif;text-overflow:ellipsis;white-space:nowrap}
+#view-corpus .ontology-entry .ontology-view-tags{margin-top:8px}
+#view-corpus .ontology-entry .ontology-view-tag{font-size:10px}
+
+#ingestion-results .ingestion-scope-mismatch{padding:22px;border:1px solid #d7e7e1;border-radius:10px;background:#fff}
+#ingestion-results .ingestion-scope-mismatch h3{margin:5px 0 7px;color:#1d4940;font-size:18px}
+#ingestion-results .ingestion-scope-mismatch p{margin:0;color:#607a73;font-size:14px;line-height:1.55}
+#ingestion-results .ingestion-scope-mismatch>div{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+
+@media(max-width:760px){#view-corpus .ontology-entry-list{grid-template-columns:1fr}}
+
+/* Keep the four corpus views clickable: the active-database controls may not
+   consume the tab strip at normal desktop widths. */
+@media(min-width:1181px){
+  #view-corpus .work-head{grid-template-columns:minmax(0,1fr) 424px;gap:12px}
+  #view-corpus .corpus-toolbar-controls{width:424px}
+  #view-corpus .corpus-database-selector{flex:0 0 235px;width:235px;min-width:235px}
+  #view-corpus .corpus-scope-label{display:none}
+  #view-corpus .corpus-database-selector select{border-left:0;border-radius:8px;padding-left:11px}
+  #view-corpus .corpus-ingest-button{width:135px;justify-content:center;padding-right:10px!important;padding-left:10px!important}
+}
+
+/* Direct route from question entry to the active database's ontology work. */
+.query-ontology-nav{display:flex;justify-content:flex-end;margin:0 0 8px}
+.query-ontology-nav button{display:inline-flex;align-items:center;gap:8px;border:1px solid #cfe1da;border-radius:7px;background:#fff;color:#216a5a;padding:8px 11px;font:700 13px/1 Inter,"Microsoft YaHei",sans-serif}
+.query-ontology-nav button:hover{border-color:#78b39f;background:#f4fbf8}
+.query-ontology-nav button span{font-size:16px;font-weight:400;line-height:.8}
+
+/* Preserve the existing document-list geometry while returning its surface
+   from neutral grey to paper white. */
+#view-corpus .doc-list,#view-corpus .doc-row{background:#fff}
+#view-corpus .doc-row.selected{background:#edf7f4}
+
+/* A source record is a stable, scannable card.  Long titles may occupy two
+   lines, but they no longer change the height of a neighbouring document. */
+#view-corpus .doc-row{min-height:126px;display:flex;flex-direction:column;justify-content:center}
+#view-corpus .doc-row b{display:-webkit-box;min-height:3em;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#view-corpus .doc-row small{min-height:2.9em}
+
+/* Sidebar identity: retain the original UniView mark beside the larger wordmark. */
+.sidebar .brand{align-items:center;padding-bottom:24px}
+.sidebar .brand-icon{width:34px;height:34px;border:0;background:#f4fcf8;color:#126d68;border-radius:8px;font:700 21px/1 Georgia,serif}
+.sidebar .brand b{color:#fff;font:700 25px/1 Georgia,"Times New Roman",serif;letter-spacing:.02em}
+
+/* Place the search mark inside the investigation field. */
+.query-strip{grid-template-columns:minmax(0,1fr) 150px;gap:12px;padding:12px 14px}
+.query-input{position:relative;min-height:68px;padding:10px 14px 9px 52px;border:1px solid #c8ddd5;border-radius:8px;background:#fff}
+.query-input:focus-within{border-color:#6aa994;box-shadow:0 0 0 3px rgba(82,157,132,.12)}
+.query-input .query-icon{position:absolute;left:16px;top:50%;width:22px;height:22px;transform:translateY(-50%);display:grid;place-items:center;background:transparent;color:#157b68}
+.query-input .query-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.query-input label{font-size:11px}
+.query-input textarea{min-height:36px;padding:2px 0 0;font-size:13px}
+.query-strip>button{height:44px;font-size:13px}
+
+/* Published entries edit into a new version instead of overwriting history. */
+#view-corpus .ontology-entry{align-items:flex-start}
+#view-corpus .ontology-entry-editor{margin-left:auto;flex:0 0 auto}
+#view-corpus .ontology-entry-editor summary{cursor:pointer;color:#216e5c;font:700 12px/1 Inter,"Microsoft YaHei",sans-serif;list-style:none}
+#view-corpus .ontology-entry-editor summary::-webkit-details-marker{display:none}
+#view-corpus .ontology-entry-editor summary::after{content:'+';margin-left:5px;color:#75938a}
+#view-corpus .ontology-entry-editor[open] summary::after{content:'–'}
+#view-corpus .ontology-entry-editor>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;width:min(470px,calc(100vw - 170px));padding-top:9px}
+#view-corpus .ontology-entry-editor input{min-width:105px;flex:1 1 130px;height:34px;padding:0 9px;border:1px solid #cfdfd9;border-radius:6px;background:#fff;color:#284d43;font:12px/1 Inter,"Microsoft YaHei",sans-serif}
+#view-corpus .ontology-entry-editor button{height:34px;padding:0 11px;border:1px solid #bcd6cc;border-radius:6px;background:#fff;color:#216e5c;font:700 12px/1 Inter,"Microsoft YaHei",sans-serif}
+
+/* Keep deletion deliberate but visible in database management. */
+.lab-card-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.lab-delete{border:1px solid #e5b6b0;border-radius:6px;background:#fff;color:#a34f45;padding:5px 8px;font:700 11px/1 Inter,"Microsoft YaHei",sans-serif}
+.lab-delete:hover{background:#fff5f3;border-color:#cf7d71}
+.lab-delete:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){
+  .query-strip{grid-template-columns:minmax(0,1fr)}
+  .query-strip>button{grid-column:auto;width:100%}
+}
+
+/* The investigation workbench also styles this composer with !important
+   declarations.  Once the search mark moved inside the field, its old
+   three-column grid put the whole question control into the 40px icon track. */
+body:has(#view-uniview.active) .query-composer .query-strip{
+  grid-template-columns:minmax(0,1fr) 152px!important;
+  gap:12px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  align-items:stretch!important;
+}
+body:has(#view-uniview.active) .query-composer .query-question-title{
+  display:block!important;
+  margin:0 0 8px!important;
+  color:#244f57!important;
+  font:750 16px/1.25 Inter,"Microsoft YaHei",sans-serif!important;
+}
+body:has(#view-uniview.active) .query-composer .query-input{
+  min-width:0!important;
+  min-height:0!important;
+  padding:10px 15px 9px 52px!important;
+  border:1px solid #d5e2e6!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+body:has(#view-uniview.active) .query-composer .query-icon{
+  position:absolute!important;
+  left:16px!important;
+  top:50%!important;
+  width:22px!important;
+  height:22px!important;
+  transform:translateY(-50%)!important;
+  background:transparent!important;
+  color:#167d74!important;
+}
+body:has(#view-uniview.active) .query-composer .query-input label{
+  margin:0 0 4px!important;
+  color:#315f66!important;
+  font-size:12px!important;
+  font-weight:750!important;
+}
+body:has(#view-uniview.active) .query-composer #question{
+  height:52px!important;
+  min-height:52px!important;
+  padding:2px 0 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:14px!important;
+}
+body:has(#view-uniview.active) .query-composer #query-run{
+  grid-column:2!important;
+  grid-row:auto!important;
+  align-self:stretch!important;
+  min-height:0!important;
+  height:auto!important;
+}
+
+@media (min-width:761px) and (max-width:1100px){
+  .sidebar{width:230px}
+  .main{margin-left:230px;width:calc(100% - 230px)}
+  .sidebar .nav-item{grid-template-columns:26px minmax(0,1fr) 13px;padding:11px 9px}
+}
+@media(max-width:760px){
+  body:has(#view-uniview.active) .query-composer .query-strip{grid-template-columns:minmax(0,1fr)!important;padding:0!important}
+  body:has(#view-uniview.active) .query-composer #query-run{grid-column:auto!important;min-height:42px!important;height:42px!important}
+}
+
+/* Navigation is one fixed desktop frame.  View-specific workbench breakpoints
+   must not resize the sidebar, hide its labels, or distort the UniView mark. */
+@media(min-width:761px){
+  body:has(#view-uniview.active) .sidebar,
+  body:has(#view-corpus.active) .sidebar{width:244px!important}
+  body:has(#view-uniview.active) .main,
+  body:has(#view-corpus.active) .main{margin-left:244px!important;width:auto!important}
+  body:has(#view-uniview.active) .sidebar .brand div,
+  body:has(#view-uniview.active) .sidebar .nav-item>span:nth-child(2),
+  body:has(#view-uniview.active) .sidebar .nav-item>i,
+  body:has(#view-uniview.active) .sidebar-bottom{display:block!important}
+  .sidebar .brand-icon{display:grid!important;place-items:center;flex:0 0 34px;width:34px!important;height:34px!important;aspect-ratio:1/1;line-height:1!important}
+  .sidebar .nav-item{grid-template-columns:30px minmax(0,1fr) 14px!important}
+}
+
+/* The prompt row has exactly two peers: the complete input field and its
+   execution button.  Both occupy the same height. */
+body:has(#view-uniview.active) .query-composer .query-strip{
+  grid-template-columns:minmax(0,1fr) 152px!important;
+  align-items:stretch!important;
+}
+body:has(#view-uniview.active) .query-composer #query-run{
+  grid-column:2!important;
+  grid-row:1!important;
+  align-self:stretch!important;
+  height:auto!important;
+  min-height:0!important;
+  margin-top:0!important;
+}
+
+/* Compact question entry: one small label line, one text line, and a full-height action. */
+body:has(#view-uniview.active) .query-composer .query-input{
+  padding:7px 14px 6px 51px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+}
+body:has(#view-uniview.active) .query-composer #question{
+  height:37px!important;
+  min-height:37px!important;
+  padding:1px 0 0!important;
+  resize:none!important;
+  line-height:1.45!important;
+}
+body:has(#view-uniview.active) .query-composer .query-icon{
+  left:12px!important;
+  width:32px!important;
+  height:32px!important;
+  border-radius:50%!important;
+  background:#e9f5f2!important;
+}
+
+/* Database scope and ontology maintenance are adjacent persistent controls. */
+.topbar-ontology-button{display:none}
+body:has(#view-uniview.active) .topbar-ontology-button{
+  display:inline-flex!important;
+  align-items:center;
+  gap:7px;
+  height:40px;
+  padding:0 12px;
+  border:1px solid #cfe1da;
+  border-radius:8px;
+  background:#fff;
+  color:#216a5a;
+  font:700 13px/1 Inter,"Microsoft YaHei",sans-serif;
+  white-space:nowrap;
+}
+body:has(#view-uniview.active) .topbar-ontology-button:hover{border-color:#78b39f;background:#f4fbf8}
+body:has(#view-uniview.active) .topbar-ontology-button span{font-size:16px;font-weight:400}
+
+/* Sidebar labels are navigation, not metadata. */
+@media(min-width:761px){
+  .sidebar .nav-item{font-size:15px!important;line-height:1.3!important}
+  .sidebar .nav-num{font-size:12px!important}
+  .sidebar .nav-item i{font-size:20px!important}
+}
+@media(max-width:760px){
+  body:has(#view-uniview.active) .topbar-ontology-button{height:38px;padding:0 9px;font-size:11px}
+}
+
+/* Ontology categories distinguish the formal model components at a glance. */
+#view-corpus .ontology-entry.defined_class,#view-corpus .ontology-entry.constraint{border-left-color:#b78a34}
+#view-corpus .ontology-entry.vocabulary_alias{border-left-color:#647fac}
+
+/* Candidate review is an editorial surface: readable semantics on the left,
+   consistent include/edit controls on the right. */
+#view-corpus .database-proposal-groups{gap:18px}
+#view-corpus .database-proposal-groups h3{padding-bottom:10px;color:#214c43;font-size:16px}
+#view-corpus .database-proposal-groups h3 span{font:700 12px/1 Inter,"Microsoft YaHei",sans-serif}
+#view-corpus .database-candidates{gap:10px}
+#view-corpus .database-candidate{padding:14px 16px;border-radius:9px}
+#view-corpus .database-candidate-summary{align-items:flex-start;gap:16px}
+#view-corpus .database-candidate-copy{min-width:0;flex:1 1 auto}
+#view-corpus .database-candidate b{overflow:visible;color:#153e38;font:700 16px/1.35 Inter,"Microsoft YaHei",sans-serif;white-space:normal}
+#view-corpus .database-candidate-structure{display:block;margin-top:5px;color:#668078;font:13px/1.42 Inter,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+#view-corpus .database-candidate .ontology-view-tags{margin-top:8px}
+#view-corpus .database-candidate .ontology-view-tag{font-size:12px}
+#view-corpus .database-candidate-actions{display:flex;flex:0 0 auto;align-items:flex-end;flex-direction:column;gap:9px;min-width:76px}
+#view-corpus .database-candidate-choice{gap:6px;color:#216e5c;font-size:14px}
+#view-corpus .database-candidate input[type="checkbox"]{width:17px;height:17px}
+#view-corpus .database-candidate-editor{margin:0}
+#view-corpus .database-candidate-editor summary{padding:0;color:#216e5c;font-size:14px}
+#view-corpus .database-candidate-editor summary::after{margin-left:7px}
+#view-corpus .database-candidate-editor[open]{width:min(430px,calc(100vw - 170px))}
+#view-corpus .database-candidate-editor>div{justify-content:flex-end;padding-top:10px}
+#view-corpus .database-candidate input:not([type]),#view-corpus .database-candidate input[type="text"]{min-height:36px;font-size:13px}
+#view-corpus .database-candidate button{height:36px;font-size:12px}
+@media(max-width:820px){
+  #view-corpus .database-proposal-groups{grid-template-columns:1fr}
+  #view-corpus .database-candidate-actions{min-width:70px}
+}
